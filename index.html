@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Religion Through the Ages</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%2308060a%27/%3E%3Cpath d=%27M16 6c3 5 4 8 0 13c-4-5-3-8 0-13z%27 fill=%27%23e9b86a%27/%3E%3Crect x=%2712%27 y=%2720%27 width=%278%27 height=%277%27 fill=%27%23e4dcd2%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE   quiet and even-handed: a companion volume to Astronomy, Philosophy and The Unfolding
+   IDEA    a lamp-lit field of dust that gathers into each age's sacred form, from a grave lined with ochre to a ring of eight billion
+   PICTURE every stage is drawn from the tradition's own emblems and places (pillar, scale, wheel, scroll, Kaaba, torii, rose window)
+   COLOUR  warm night #08060a, lamplight gold; chips: rose for belief, amber for history, cyan for evidence, violet for debated, gold for counted
+   TYPE    Cormorant Garamond for titles and narration, IBM Plex Mono for the readouts
+   LAYOUT  as Astronomy: picture fills the screen, clock top left, story at the bottom, cast list from the right. Dark in both themes by choice */
+:root{color-scheme:dark;--void:#08060a;--ink:#ece8df;--dim:#9693a6;--faint:#6f6c80;--line:rgba(236,232,223,.16);--gold:#e9b86a;
+--display:"Cormorant Garamond","Iowan Old Style",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--void);color:var(--ink);font-family:var(--mono);font-size:12px;line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.shade{text-shadow:0 0 2px rgba(8,6,10,.95),0 0 8px rgba(8,6,10,.85),0 1px 20px rgba(8,6,10,.7)}
+.mark{position:fixed;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--dim);pointer-events:none;z-index:2}
+.mark b{color:var(--ink);font-weight:500;font-family:var(--display);font-style:italic;font-size:17px;line-height:1}
+.mark::before{content:"";position:fixed;left:0;top:0;width:100%;height:190px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 560px 190px at 0 0,rgba(8,6,10,.82) 0%,rgba(8,6,10,.6) 40%,rgba(8,6,10,.25) 72%,rgba(8,6,10,0) 100%)}
+.clock{position:fixed;top:40px;left:16px;display:flex;flex-direction:column;gap:2px;pointer-events:none;z-index:2;max-width:min(520px,70vw)}
+#yr{font-size:15px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.clock .k{color:var(--faint)}
+#ctr,#sz{font-size:11.5px;color:var(--ink);opacity:.88}
+.hud{position:fixed;left:0;right:0;bottom:0;padding:90px 16px 16px;z-index:3;background:linear-gradient(to top,rgba(8,6,10,.96) 0%,rgba(8,6,10,.9) 30%,rgba(8,6,10,.7) 58%,rgba(8,6,10,.3) 82%,rgba(8,6,10,0) 100%)}
+.inner{width:100%;max-width:1020px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.read{display:flex;flex-direction:column;gap:6px;transition:opacity .7s ease,filter .7s ease,transform .9s cubic-bezier(.16,1,.3,1);text-shadow:0 0 2px rgba(8,6,10,.95),0 0 10px rgba(8,6,10,.9)}
+.read.out{opacity:0;filter:blur(8px);transform:translateY(.5em)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+h1{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(28px,4.6vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+.chip{border:1px solid currentColor;border-radius:2px;padding:2px 8px;font-size:11px;white-space:nowrap}
+.meta{color:var(--dim);font-size:12px}
+.meta span{color:var(--ink)}
+.note{margin:0;max-width:78ch;font-family:var(--display);font-size:18.5px;line-height:1.42;color:#e4dcd2;text-wrap:pretty}
+.details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 24px;margin-top:4px}
+.details h2{margin:0 0 2px;font:500 11px/1.4 var(--mono);color:var(--gold)}
+.details p{margin:0;color:var(--dim);font-size:11.5px}
+.drawn{margin:0;color:var(--faint);font-size:11px;font-style:italic}
+.drawn:empty{display:none}
+.ctl{display:flex;align-items:center;gap:10px}
+button{font:inherit;color:var(--ink);background:rgba(8,6,10,.4);border:1px solid var(--line);border-radius:2px;padding:0 12px;height:40px;min-width:64px;cursor:pointer;font-size:11px}
+button:hover{border-color:var(--gold);color:var(--gold)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.track{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--line)}
+input[type=range]::-moz-range-track{height:1px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);margin-top:-9px;box-shadow:0 0 18px rgba(233,184,106,.7)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--gold);box-shadow:0 0 18px rgba(233,184,106,.7)}
+.ticks{position:relative;height:18px;font-size:10.5px;color:var(--dim)}
+.ticks i{position:absolute;top:0;font-style:normal;cursor:pointer;white-space:nowrap;transform:translateX(-9px);padding:0 2px}
+.ticks i:hover,.ticks i.on{color:var(--gold)}
+#cast{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);z-index:5;background:rgba(8,6,10,.96);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .5s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;backdrop-filter:blur(8px)}
+#cast.open{transform:none}
+#cast header{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 8px}
+#cast h2{margin:0;font:italic 500 28px/1 var(--display)}
+#cast .list{overflow:auto;padding:0 16px 24px}
+#cast h3{margin:18px 0 6px;font:500 11px var(--mono);color:var(--gold)}
+#cast a{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:2px 10px;padding:8px 6px;color:var(--ink);text-decoration:none;border-radius:2px}
+#cast a:hover,#cast a.on{background:rgba(233,184,106,.1)}
+#cast a .y{color:var(--faint);font-variant-numeric:tabular-nums;grid-row:span 2}
+#cast a .t{font:italic 500 18px/1.1 var(--display)}
+#cast a .w{color:var(--dim);font-size:11px}
+#info{display:none}
+@media (min-width:1100px) and (min-height:760px){
+  .hud{background:linear-gradient(to right,rgba(8,6,10,.92) 0%,rgba(8,6,10,.8) 36%,rgba(8,6,10,.2) 54%,rgba(8,6,10,0) 62%),linear-gradient(to top,rgba(8,6,10,.85) 0,rgba(8,6,10,0) 90px);-webkit-mask-image:linear-gradient(to top,#000 calc(100% - 90px),transparent);mask-image:linear-gradient(to top,#000 calc(100% - 90px),transparent)}
+  .inner{max-width:none}
+  .read{max-width:min(48vw,660px)}
+  .details{grid-template-columns:1fr;gap:8px}
+}
+.ticks i.hide{visibility:hidden}
+@media (max-width:900px){.details{grid-template-columns:1fr;gap:6px}.note{font-size:17px}}
+@media (max-width:600px){
+  #info{display:inline-block}
+  .read:not(.open) .note,.read:not(.open) .details,.read:not(.open) .drawn{display:none}
+  .read.open{max-height:52vh;overflow:auto}
+  h1{font-size:27px}
+  button{min-width:50px;padding:0 8px}
+  .ctl{gap:6px;flex-wrap:wrap}
+  .track{order:-1;flex:1 0 100%}
+  .ctl button{flex:1}
+  .hud{padding-top:36px}
+  .clock{top:36px}
+  #ctr{display:none}
+  .ticks{display:none}
+}
+@media (prefers-reduced-motion:reduce){.read{transition:opacity .3s!important;filter:none!important;transform:none!important}#cast{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A field of lamplit dust that gathers into each age's sacred forms"></canvas>
+<div class="mark shade"><span><b>Religion Through the Ages</b></span><span id="count"></span></div>
+<div class="clock shade" aria-live="polite">
+  <span id="yr"></span>
+  <span id="ctr"></span>
+  <span id="sz"></span>
+</div>
+
+<div class="hud">
+  <div class="inner">
+    <div class="read" id="read">
+      <div class="row"><h1 id="title"></h1><span class="chip" id="chip"></span></div>
+      <div class="meta row" id="meta"></div>
+      <p class="note" id="note"></p>
+      <div class="details">
+        <div><h2 id="h_who"></h2><p id="who"></p></div>
+        <div><h2 id="h_how"></h2><p id="inst"></p></div>
+        <div><h2 id="h_shift"></h2><p id="shift"></p></div>
+      </div>
+      <p class="drawn" id="drawn"></p>
+    </div>
+    <div class="ctl">
+      <button id="prev" type="button" aria-label="Previous stage" title="Previous (←)">←</button>
+      <button id="play" type="button" title="Play (space)">Play</button>
+      <div class="track">
+        <input id="t" type="range" min="0" max="1" step="1" value="0">
+        <div class="ticks" id="ticks"></div>
+      </div>
+      <button id="next" type="button" aria-label="Next stage" title="Next (→)">→</button>
+      <button id="snd" type="button" aria-pressed="false" title="Sound (M)">Sound</button>
+      <button id="info" type="button" aria-pressed="false">Info</button>
+      <button id="castBtn" type="button" aria-expanded="false" aria-controls="cast">Cast</button>
+    </div>
+  </div>
+</div>
+
+<aside id="cast" aria-label="Everything on the journey">
+  <header><h2>The cast</h2><button id="castX" type="button" aria-label="Close the cast list">Close</button></header>
+  <div class="list" id="castList"></div>
+</aside>
+
+<script>
+{
+"use strict";
+/* ---------- particles ---------- */
+const cv=document.getElementById("c"),ctx=cv.getContext("2d");
+const Q=new URLSearchParams(location.search),FREEZE=Q.has("time")?+Q.get("time"):null;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W=0,H=0,DPR=1,u=1,cx=0,cy=0,tu=1,tcx=0,tcy=0,AX=1.4,AY=1.2;
+const N=innerWidth<600?2600:4600;
+const PX=new Float32Array(N),PY=new Float32Array(N),PB=new Float32Array(N),PS=new Float32Array(N),PC=new Uint8Array(N);
+const A=new Float32Array(N),B=new Float32Array(N),C=new Float32Array(N),D=new Float32Array(N),K=new Float32Array(N);
+for(let i=0;i<N;i++){A[i]=Math.random()*.9998+1e-4;B[i]=Math.random();C[i]=Math.random();D[i]=Math.random();K[i]=.03+.05*Math.random();PX[i]=(Math.random()*2-1)*2;PY[i]=(Math.random()*2-1)*1.5}
+const COLS=["#ece8df","#e8b563","#7fd6ff","#e07bd0","#f2734a","#5b8cff","#6b5fa8","#ff4a3a","#ffe36a","#6fe08a","#9a6bff","#ff9a3c"];
+const SPR=COLS.map(col=>{const s=document.createElement("canvas");s.width=s.height=32;const g=s.getContext("2d");const gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,"#fff");gr.addColorStop(.18,col);gr.addColorStop(.45,col+"55");gr.addColorStop(1,col+"00");g.fillStyle=gr;g.fillRect(0,0,32,32);return s});
+const TAU=Math.PI*2,PI=Math.PI,sin=Math.sin,cos=Math.cos,sqrt=Math.sqrt,exp=Math.exp,pow=Math.pow,abs=Math.abs,floor=Math.floor,min=Math.min,max=Math.max;
+const G=(a,b)=>sqrt(-2*Math.log(a))*cos(TAU*b),G2=(a,b)=>sqrt(-2*Math.log(a))*sin(TAU*b);
+const H1=(k,s)=>{const v=sin(k*127.1+s*311.7)*43758.5453;return v-floor(v)};
+const fr=v=>v-floor(v),cl=(v,a,b)=>v<a?a:v>b?b:v;
+let T=0;
+function set(o,x,y,b,c,s){o.x=x;o.y=y;o.b=b;o.c=c;o.s=s===undefined?1:s}
+function blob(o,x,y,r,a,b,br,col,s){set(o,x+G(a,b)*r,y+G2(a,b)*r,br,col,s)}
+function ring(o,x,y,r,a,b,w,br,col,s){const t=a*TAU,rr=r+(b-.5)*w;set(o,x+cos(t)*rr,y+sin(t)*rr,br,col,s)}
+function seg(o,x1,y1,x2,y2,s,br,col,j){set(o,x1+(x2-x1)*s+(j||0),y1+(y2-y1)*s,br,col,.9)}
+function disc(o,x,y,r,a,b,br,col,s){const t=a*TAU,rr=sqrt(b)*r;set(o,x+cos(t)*rr,y+sin(t)*rr,br,col,s)}
+function box(o,x0,y0,x1,y1,a,b,br,col,s){set(o,x0+(x1-x0)*a,y0+(y1-y0)*b,br,col,s)}
+function arc(o,x,y,r,t0,t1,s,br,col,w,j){const t=t0+(t1-t0)*s,rr=r+(w?(j-.5)*w:0);set(o,x+cos(t)*rr,y+sin(t)*rr,br,col,.9)}
+/* a polyline sampled by arc length: mk once, then at(p,s) for s in [0,1] */
+function mk(pts,closed){if(closed)pts=pts.concat([pts[0]]);const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{p:pts,c:cum,L:cum[cum.length-1]}}
+const AT=[0,0];
+function at(P,s){const d=cl(s,0,1)*P.L,c=P.c;let lo=0,hi=c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<d)lo=m;else hi=m}const k=(d-c[lo])/((c[hi]-c[lo])||1),p=P.p;AT[0]=p[lo][0]+(p[hi][0]-p[lo][0])*k;AT[1]=p[lo][1]+(p[hi][1]-p[lo][1])*k;return AT}
+function line(o,P,s,br,col,w,j,sz){const q=at(P,s);set(o,q[0]+(w?(j-.5)*w:0),q[1]+(w?(fr(j*7.3)-.5)*w:0),br,col,sz===undefined?.9:sz)}
+
+const CFG={title:"Religion Through the Ages",range:"Position in the history of religion",fade:"rgba(8,6,10,.34)",
+chips:{belief:["Belief","#e07bd0"],history:["History","#f2a55c"],evidence:["Evidence","#7fd6ff"],debated:["Debated","#b49bff"],counted:["Counted","#e9b86a"]},
+clock:["Where the holy is found","The word is kept in"],heads:["Who","The practice","What changed"],
+root:[49,55,58.27,65.41,73.42],bell:6,cut:600,voice:[[1,.26,"sine"],[1.5,.1,"triangle"],[2,.08,"sine"],[3,.035,"triangle"]]};
+const ERAS=[[0,"Before writing"],[3,"Temples and the first texts"],[8,"The Axial Age"],[12,"Faiths on the move"],[18,"Stone and light"],[20,"Reform and encounter"],[23,"The modern world"]],TICK=["Before writing","Temples","Axial Age","On the move","Stone and light","Encounter","Modern"];
+const S=[
+{id:"burial",y:"c. 100,000 years ago",t:"The first graves",chip:"evidence",meta:"Qafzeh and Skhul, Israel · Sungir, Russia",c1:"Perhaps nowhere we can name",c2:"Nothing but gesture",
+note:"Somewhere in the deep past, people began to bury their dead with care. At Qafzeh cave, around 100,000 years ago, a child was laid in a grave with a deer's antlers, and lumps of red ochre lie among the bones. At Sungir, 34,000 years ago, two children were buried head to head under thousands of mammoth-ivory beads. We cannot know what they believed. We can see that a death mattered enough to be marked, and that someone thought the dead still needed things.",
+who:"Early Homo sapiens at Qafzeh and Skhul; Neanderthals buried their dead too, at sites such as Shanidar, though how deliberately is argued over.",how:"Burial, ochre, grave goods.",shift:"Death became an event with a ritual around it: the oldest trace of something like religion.",drawn:"A flexed burial with ochre and a string of beads; drawn from the kind of grave found, not one in particular."},
+{id:"caves",y:"c. 45,000–17,000 years ago",t:"Hands on the wall",chip:"debated",meta:"Sulawesi · Chauvet and Lascaux, France",c1:"Deep in the earth, by torchlight",c2:"Paint on stone",
+note:"In caves from Indonesia to France, people blew ochre around their hands and painted animals deep underground, far from daylight. A painted pig on Sulawesi is at least 45,500 years old; Chauvet's lions and horses about 36,000; Lascaux about 17,000. Why go so deep, in the dark, to paint? Some archaeologists think the caves were places of trance and ritual, the wall a membrane to a spirit world. Others see storytelling, teaching or art. Nobody knows, and that is part of the wonder.",
+who:"Painters whose names are lost; the interpretation as shamanic art is argued for by David Lewis-Williams and disputed by others.",how:"Pigment, torchlight, the cave itself as a place apart.",shift:"Images began to stand for things not present. Whether they were sacred is open.",drawn:"Hand stencils and a horse, drawn after the style of the caves; not a copy of a single panel."},
+{id:"gobekli",y:"c. 9500 BCE",t:"Pillars before farms",chip:"evidence",meta:"Göbekli Tepe, south-east Turkey",c1:"In a ring of carved stone",c2:"Carvings: foxes, boars, vultures",
+note:"Before pottery, before farming had taken hold, hunter-gatherers on a hill in Anatolia raised rings of T-shaped limestone pillars up to five metres tall. Some pillars have arms and hands carved on their sides, as if they were giant figures; others swarm with foxes, snakes, scorpions and vultures. Its excavator, Klaus Schmidt, called it a temple and said that ‘first came the temple, then the city’. Later digs found houses and water cisterns, and the purely sacred reading is now argued over. Either way, people gathered here in numbers to build something enormous together.",
+who:"Hunter-gatherers of the Pre-Pottery Neolithic; excavated by Klaus Schmidt from 1995 and by the German Archaeological Institute since.",how:"Gathering, feasting, building; the pillars may stand for ancestors or spirits.",shift:"Monumental building may have come before, or alongside, settled farming.",drawn:"A ring of T-pillars with the two tall central ones; the arms are carved on the real central pillars."},
+{id:"ziggurat",y:"c. 2300–2100 BCE",t:"The god's house in the city",chip:"history",meta:"Ur, Sumer (southern Iraq)",c1:"In the temple, the god's house",c2:"Clay tablets in cuneiform",
+note:"In Sumer every city belonged to a god, who lived in a temple at its heart and had to be fed, clothed and housed like a great lord. At Ur the moon god Nanna had a stepped mountain of brick, the ziggurat, raised by King Ur-Nammu around 2100 BCE. Two centuries earlier, Enheduanna, daughter of King Sargon of Akkad, served as Nanna's high priestess at Ur and wrote hymns to the goddess Inanna. She is the first author in history we know by name.",
+who:"Enheduanna (c. 2300 BCE), priestess and poet; King Ur-Nammu, who built the ziggurat.",how:"Temple service: offerings of food and drink, festivals, priests and priestesses as the god's household.",shift:"Religion became an institution with buildings, staff, land and writing.",drawn:"The ziggurat in three tiers with its triple stairway, under a crescent moon for Nanna."},
+{id:"maat",y:"c. 1550 BCE onward",t:"The heart on the scale",chip:"belief",meta:"Thebes, New Kingdom Egypt",c1:"In the Hall of Two Truths, after death",c2:"Papyrus scrolls buried with the dead",
+note:"In the Egyptian Book of the Dead, the heart of the dead person is weighed against a feather, the symbol of Ma'at: truth, balance, the right order of things. Thoth writes down the result. A heart heavy with wrongdoing is eaten by the monster Ammit; a heart in balance passes on to the Field of Reeds. The scrolls gave the dead the words to say, including a list of sins they had not committed. An ethical life had become the key to the afterlife.",
+who:"Egyptian scribes and priests; the gods Anubis, Thoth and Osiris in the scene.",how:"Mummification, funerary texts (spell 125 of the Book of the Dead), offerings for the dead.",shift:"The afterlife was tied to how one had lived.",drawn:"The balance with heart and feather."},
+{id:"vedas",y:"c. 1500–1200 BCE",t:"Hymns carried by voice",chip:"history",meta:"North-west India (Punjab)",c1:"In the sacred fire, Agni",c2:"Memory, chanted word for word",
+note:"The Rigveda, the oldest of the Vedas, is a collection of more than a thousand hymns to gods such as Agni, the fire, and Indra, the storm. It was composed in Sanskrit around 1500–1200 BCE and passed down by memory, chanted with methods of recitation so exact that it survived for some three thousand years before it was written down. At its heart was the fire sacrifice, the yajña, offered into the flames. One hymn says: ‘Truth is one; the wise call it by many names.’",
+who:"The Vedic poets (rishis) and the priestly families who kept the hymns.",how:"Fire sacrifice (yajña), chant, the brick altar.",shift:"Sacred words became a treasure handed down with perfect care. Vedic chanting is now on UNESCO's list of intangible heritage.",drawn:"A brick fire altar, its flame, and rings of chant rising."},
+{id:"aten",y:"c. 1350 BCE",t:"One sun, with hands",chip:"history",meta:"Akhetaten (Amarna), Egypt",c1:"In the sun's disc",c2:"Hymns carved in tombs",
+note:"The pharaoh Akhenaten turned Egypt upside down. He set the sun's disc, the Aten, above all other gods, closed or neglected their temples, and built a new capital in the desert. In the art of his reign the Aten's rays end in little hands, some holding the ankh, the sign of life. The Great Hymn to the Aten praises it as the maker of all lands. After his death the old gods returned and his name was struck from the records. Whether it was true monotheism is still debated.",
+who:"Akhenaten (reigned c. 1353–1336 BCE) and Queen Nefertiti.",how:"Open-air worship of the sun, offerings in roofless temples.",shift:"A brief, startling experiment in worshipping one god above all.",drawn:"The Aten, its rays ending in hands, a few holding the ankh."},
+{id:"zarathustra",y:"Date debated: c. 1500–500 BCE",t:"Truth against the Lie",chip:"debated",meta:"Iran and Central Asia",c1:"In the good mind, and the fire that stands for it",c2:"The Gathas, hymns in Avestan",
+note:"Zarathustra (Zoroaster) taught that the wise lord, Ahura Mazda, stands for truth and order (asha), against the Lie (druj), and that every person must choose which side to take in good thoughts, good words and good deeds. Fire is the sign of purity, not an object of worship. Scholars disagree by a thousand years about when he lived. Ideas found in Zoroastrian tradition, such as a final judgement and the renewal of the world, may have shaped later faiths; how much is also debated.",
+who:"Zarathustra; the Persian kings who honoured Ahura Mazda; today Zoroastrians in Iran and the Parsis of India.",how:"Prayer before fire, purity, the threefold ethic.",shift:"The universe as a moral struggle in which each person's choice counts.",drawn:"A fire urn; light gathers on one side, shadow on the other."},
+{id:"torah",y:"c. 6th–5th century BCE",t:"Hear, O Israel",chip:"debated",meta:"Jerusalem and Babylon",c1:"In one God, and in the words of the covenant",c2:"A scroll",
+note:"‘Hear, O Israel: the Lord is our God, the Lord is one’ (Deuteronomy 6:4). In 587 BCE Babylon destroyed Jerusalem and its Temple and took many of its people into exile. Many scholars think the books of the Torah took their final shape in and after that exile, from older traditions; when and how is debated. A people without a temple or a land kept faith through a text, read aloud and studied. The idea of a single God who makes a covenant with a people would shape Judaism, Christianity and Islam.",
+who:"The prophets (Jeremiah, Second Isaiah), priests and scribes of Judah; Ezra, who by tradition read the Torah to the returning exiles.",how:"Sabbath, covenant, the reading and study of the Torah.",shift:"A faith could live in a book and travel with its people.",drawn:"An open Torah scroll on its two rollers; the text is suggested, not real."},
+{id:"upanishads",y:"c. 800–300 BCE",t:"You are that",chip:"belief",meta:"The Ganges plain, India",c1:"Within: the self (ātman) is the whole (brahman)",c2:"Teachings from teacher to student",
+note:"In the Upanishads, teachers turned the Vedic fire inward. In the Chandogya Upanishad, Uddalaka tells his son to drop salt in water and come back in the morning. The salt cannot be seen, yet every sip tastes of it. ‘That is how it is,’ says the father: the subtle essence is everywhere, ‘and you are that’ — tat tvam asi. The search for the self, rebirth and release (moksha) became the great questions of Hindu thought.",
+who:"Uddalaka Aruni, Yajnavalkya, Gargi and other teachers named in the texts.",how:"Meditation, renunciation, the dialogue between teacher and student.",shift:"The sacred was sought within the self.",drawn:"Salt dissolving through a bowl of water, as in the parable."},
+{id:"buddha",y:"c. 5th century BCE",t:"The wheel set turning",chip:"history",meta:"Lumbini · Bodh Gaya · Sarnath",c1:"In awakening, open to anyone",c2:"Memory, later the Pali Canon",
+note:"Siddhartha Gautama, a prince by tradition, left his home to find an end to suffering. Under a tree at Bodh Gaya he awoke, and became the Buddha, ‘the awakened one’. In the deer park at Sarnath he taught the Four Noble Truths: life involves suffering; it arises from craving; it can end; and there is a path, the Noble Eightfold Path, symbolised by the eight spokes of a wheel. He spoke of no creator god to obey, only a way to walk.",
+who:"Siddhartha Gautama, the Buddha; his first five disciples; the nun Mahapajapati, the first woman ordained by tradition.",how:"Meditation, ethical precepts, the community of monks and nuns (sangha).",shift:"Liberation by insight and practice, open regardless of caste.",drawn:"The dharma wheel with eight spokes above a lotus."},
+{id:"dao",y:"c. 500–300 BCE",t:"The way of water",chip:"belief",meta:"Zhou dynasty China",c1:"In the Way (Dao), and in right relationships",c2:"Bamboo strips",
+note:"In China, Confucius (551–479 BCE) taught that harmony comes from humaneness (ren) and ritual propriety (li), practised in families and in government. The Daodejing, traditionally said to be by Laozi but probably compiled later, taught the opposite path: yield, simplify, follow the Dao. ‘The highest good is like water,’ it says: it nourishes everything and does not compete. Together with Buddhism, these became the ‘three teachings’ of China.",
+who:"Confucius; Laozi (perhaps legendary); Zhuangzi; Mencius.",how:"Ritual, respect for ancestors, self-cultivation, the art of not-forcing (wu wei).",shift:"Philosophy and religion grew together into ways of living.",drawn:"The yin-yang symbol over water. The symbol itself is later: it was drawn in this form from the Song dynasty."},
+{id:"jesus",y:"c. 30–313 CE",t:"The fish and the roads",chip:"history",meta:"Galilee, Jerusalem, the Roman Empire",c1:"In a person, Jesus of Nazareth, and the community",c2:"Letters, then gospels",
+note:"Jesus of Nazareth, a Jewish teacher from Galilee, was crucified in Jerusalem under the Roman governor Pontius Pilate around 30 CE; even the Roman historian Tacitus records it. His followers proclaimed that he had risen from the dead. The letters of Paul, written in the 50s, are the oldest Christian texts; Paul carried the message along Roman roads to Greeks and Romans. Persecuted at times, Christians used the fish as a sign: in Greek, ichthys spells ‘Jesus Christ, God's Son, Saviour’. In 313 the Edict of Milan made it legal.",
+who:"Jesus; Peter; Paul; Mary Magdalene; the emperor Constantine.",how:"Baptism, the shared meal (Eucharist), prayer, care for the poor.",shift:"A small Jewish movement became a faith of the whole empire and beyond.",drawn:"The ichthys over a map of cities Paul is said to have visited; the map is schematic."},
+{id:"talmud",y:"70–c. 600 CE",t:"A temple of study",chip:"history",meta:"Yavneh · Galilee · Babylonia",c1:"In study, prayer and the home",c2:"The Mishnah and Talmud",
+note:"In 70 CE Rome destroyed the Second Temple. Without sacrifice, the rabbis made study, prayer and good deeds the centre of Jewish life. Around 200 CE Judah ha-Nasi edited the Mishnah, the oral law; later generations debated it in the Talmud, completed in Babylonia around 600. The Talmud keeps the arguments, including the losing opinions, side by side. In printed editions each page sets the old text in the middle, wrapped by centuries of commentary.",
+who:"Yohanan ben Zakkai; Hillel and Shammai, whose schools' debates fill the Mishnah; Judah ha-Nasi; Rashi, the 11th-century commentator.",how:"Study in pairs, synagogue prayer, the Sabbath meal.",shift:"Argument itself became an act of devotion.",drawn:"A Talmud page laid out as in printed editions: text in the middle, commentaries around."},
+{id:"islam",y:"610–632 CE",t:"Around the House",chip:"history",meta:"Mecca and Medina, Arabia",c1:"In God alone, faced through the Kaaba",c2:"The Qur'an, recited and written",
+note:"Muslims believe that from 610 CE the angel Gabriel brought God's words to Muhammad in a cave near Mecca, and that these recitations, the Qur'an, are God's final revelation. In 622 Muhammad and his followers moved to Medina; that journey, the Hijra, begins the Islamic calendar. Islam teaches one God, with no image of him. Five pillars shape a Muslim life: the declaration of faith, prayer five times a day facing the Kaaba in Mecca, charity, fasting in Ramadan, and pilgrimage. On pilgrimage, people walk seven times around the Kaaba.",
+who:"Muhammad; Khadija, his first wife and first follower; Ali; Abu Bakr; the first Muslim community.",how:"Prayer (salat), fasting, the Hajj, recitation of the Qur'an.",shift:"Within a century, a faith and civilisation stretching from Spain to Central Asia.",drawn:"The Kaaba seen from above, with pilgrims circling anticlockwise. No person is shown."},
+{id:"ise",y:"690 CE to today",t:"A shrine rebuilt every twenty years",chip:"history",meta:"Ise, Japan",c1:"In the kami: spirits of places, forces and ancestors",c2:"The Kojiki (712) and the shrine itself",
+note:"At Ise, the shrine of the sun goddess Amaterasu is taken down and rebuilt on a neighbouring plot every twenty years, in plain cypress, exactly as before. According to the shrine's records the custom dates to 690 CE; the 62nd rebuilding was in 2013. Shinto has no founder and no single scripture. It honours the kami, present in mountains, trees, rivers and ancestors, through purity, offerings and festivals. Renewal keeps it new and old at once.",
+who:"Shrine priests and carpenters; Empress Jitō, in whose reign the first rebuilding is recorded.",how:"Purification, offerings, festivals (matsuri), the torii gate that marks sacred ground.",shift:"The sacred as renewal rather than permanence.",drawn:"An unpainted torii, as at Ise, among cypress."},
+{id:"sutra",y:"868 CE",t:"Sutras on the Silk Road",chip:"history",meta:"Dunhuang, western China",c1:"In the Buddha-nature of all beings",c2:"Printed paper",
+note:"Buddhism travelled the Silk Road from India to China, Korea and Japan, changing as it went. In a sealed cave at Dunhuang lay a five-metre scroll of the Diamond Sutra, a Buddhist teaching on emptiness, printed from carved wooden blocks. Its colophon says it was made in 868 CE by one Wang Jie on behalf of his parents, for free distribution. It is the oldest printed book with a date, nearly six centuries before Gutenberg. Religion has always driven new ways to copy words.",
+who:"Wang Jie; the monks of the Mogao Caves; Aurel Stein, who took the scroll to London in 1907 (it is now in the British Library).",how:"Copying and printing sutras as an act of merit; meditation; devotion to bodhisattvas.",shift:"Mass-produced scripture for anyone who would read it.",drawn:"A printed scroll with its frontispiece of the Buddha teaching; simplified."},
+{id:"ifa",y:"Age unknown; Ile-Ife flourished c. 1000–1400 CE",t:"Two hundred and fifty-six roads",chip:"belief",meta:"Ile-Ife, Yorubaland (Nigeria)",c1:"In the orishas, the ancestors and one's own destiny",c2:"Thousands of verses kept by memory",
+note:"In Yoruba tradition, the babalawo, a priest of Ifá, casts palm nuts or a divining chain and marks the result in powder on a wooden tray. Each mark is single or double, and eight of them make one of 256 figures, the odu. Each odu opens a body of memorised verses that the priest recites for the person who came to ask. Ifá is centred on Ile-Ife, sacred city of the Yoruba. Carried across the Atlantic by enslaved people, the orishas live on in Santería, Candomblé and other faiths of the Americas.",
+who:"Babalawos and their students, who train for years; the orisha Orunmila, the deity of wisdom.",how:"Divination, sacrifice, the honouring of orishas and ancestors. UNESCO proclaimed Ifá a masterpiece of oral heritage in 2005.",shift:"An oral library vast enough to answer any question, kept alive without writing.",drawn:"A divining tray with an odu marked in two columns of four; the figure changes."},
+{id:"angkor",y:"Early 12th century",t:"A mountain at the centre of the world",chip:"history",meta:"Angkor, Cambodia",c1:"On Mount Meru, in stone",c2:"Carved reliefs and inscriptions",
+note:"King Suryavarman II built Angkor Wat for the Hindu god Vishnu. Its five lotus-bud towers stand for the five peaks of Mount Meru, the mountain at the centre of the cosmos, and its moat for the ocean that surrounds the world. Nearly a kilometre of carved galleries tells the stories of the Mahabharata and the Ramayana. Later it became a Buddhist temple, and is one still. It is the largest religious monument on Earth.",
+who:"Suryavarman II; the Khmer builders; generations of monks.",how:"Temple ritual, pilgrimage, the temple as a model of the cosmos.",shift:"Architecture as a map of the universe that you walk into.",drawn:"The five towers reflected in the water."},
+{id:"rose",y:"c. 1140–1260",t:"Light made holy",chip:"history",meta:"Saint-Denis and Chartres, France",c1:"In light",c2:"Bibles copied by hand, and windows",
+note:"Abbot Suger rebuilt the choir of Saint-Denis near Paris around 1140–44 with walls of coloured glass, believing that beautiful light could lift the mind toward God. Gothic cathedrals followed: Chartres, Notre-Dame, Cologne. Their windows told Bible stories to people who could not read, and the great rose windows spun the whole of creation into a wheel. Cathedrals took generations to build; many who laid the first stones never saw them finished.",
+who:"Abbot Suger; the masons and glaziers of Chartres.",how:"The Mass, pilgrimage, saints' relics, feast days.",shift:"Building became theology in stone and glass.",drawn:"A rose window with coloured light falling."},
+{id:"sikh",y:"1469–1708",t:"One, and the open door",chip:"history",meta:"Punjab · Amritsar",c1:"In the One (Ik Onkar), and in the Guru's word",c2:"The Guru Granth Sahib",
+note:"Guru Nanak (1469–1539) taught devotion to one God, Ik Onkar, beyond the divisions of religion and caste. His successors built the Harmandir Sahib, the Golden Temple at Amritsar, with doors on all four sides, open to everyone. In its free kitchen, the langar, all sit on the floor and eat together. The fifth Guru, Arjan, compiled the scripture in 1604, with hymns by Sikh Gurus and by Hindu and Muslim saints. In 1708 the tenth Guru, Gobind Singh, declared that the scripture itself, the Guru Granth Sahib, would be the Guru for ever.",
+who:"Guru Nanak and the nine Gurus who followed him; Bhai Mardana, his Muslim companion and musician.",how:"Remembering God's name, honest work, sharing (the langar), service (seva).",shift:"A book became the living teacher; equality was served as a meal.",drawn:"The Harmandir Sahib in its pool."},
+{id:"reformation",y:"1517",t:"The sheet that multiplied",chip:"history",meta:"Wittenberg, Germany",c1:"In scripture and faith, said the reformers",c2:"Printed Bibles in the people's own languages",
+note:"On 31 October 1517 Martin Luther sent his 95 Theses against the selling of indulgences to the Archbishop of Mainz. That he also nailed them to a church door is the famous story; whether he did is debated. What is certain is that printing presses copied his writings by the hundred thousand. Luther translated the Bible into German so anyone could read it. Western Christianity split into Catholic and Protestant, and Europe went through more than a century of religious wars.",
+who:"Martin Luther; John Calvin; Katharina von Bora; the printers of Wittenberg.",how:"Preaching, Bible reading at home, hymns sung by the whole congregation.",shift:"The individual conscience and the printed page against the authority of the Church.",drawn:"One sheet, copied and scattered."},
+{id:"akbar",y:"1575–1582",t:"The house of worship",chip:"history",meta:"Fatehpur Sikri, Mughal India",c1:"Argued over, by the light of many lamps",c2:"Translations: the Mahabharata into Persian",
+note:"The Mughal emperor Akbar built a hall, the Ibadat Khana, where he invited Sunni and Shia scholars, Hindus, Jains, Zoroastrians and Jesuit priests to debate the truth late into the night. He had the Mahabharata translated into Persian and set out a policy called sulh-i kul, ‘peace with all’. The debates became heated and were wound up; his own new court devotion did not outlive him. But it is one of history's great experiments in listening.",
+who:"Akbar; the historian Abu'l-Fazl; Jesuit missionaries from Goa; the Jain monk Hiravijaya.",how:"Public debate between traditions under royal protection.",shift:"Tolerance as state policy, a century before Europe's arguments for it.",drawn:"Lamps of many colours in a ring, the conversations between them as threads."},
+{id:"doubt",y:"1791–1882",t:"The age of doubt",chip:"history",meta:"Philadelphia · Down House · Basel",c1:"Contested: in conscience, nature or nowhere",c2:"Cheap print, newspapers, science",
+note:"The US Bill of Rights in 1791 kept government out of religion and religion free from government. In 1859 Darwin's On the Origin of Species explained life's variety without a design for each kind. In 1882 Nietzsche wrote ‘God is dead … and we have killed him’, not as a boast but as a warning about what would follow. Scholars began to read the Bible as history. Yet the same century saw great revivals and new movements. Faith did not vanish; it became a choice.",
+who:"Thomas Jefferson; Charles Darwin; Friedrich Nietzsche; but also the revival preachers and the founders of new faiths.",how:"Freedom of conscience, biblical criticism, the separation of church and state.",shift:"Belief and unbelief became personal decisions in a plural world.",drawn:"A branching tree, after Darwin's 1837 notebook sketch."},
+{id:"parliament",y:"1893",t:"Sisters and brothers",chip:"history",meta:"Chicago",c1:"In dialogue",c2:"Speeches, telegraph and newspapers",
+note:"On 11 September 1893, at the World's Parliament of Religions in Chicago, a young Hindu monk named Swami Vivekananda opened with ‘Sisters and brothers of America’ and the hall rose to applaud him. For the first time, representatives of many of the world's faiths met on one stage. It is often counted as the birth of the modern interfaith movement. In the century that followed, faiths met as neighbours on a scale never seen before.",
+who:"Swami Vivekananda; Anagarika Dharmapala; the organiser Charles Bonney; and many others.",how:"Dialogue, comparative study, shared platforms.",shift:"The world's religions began to see each other, and themselves, as part of one human story.",drawn:"An audience of many lights before one speaker."},
+{id:"today",y:"2020",t:"Eight billion answers",chip:"counted",meta:"The whole Earth",c1:"Everywhere, and for many, nowhere",c2:"Every medium at once",
+note:"In 2020, by the Pew Research Center's count, 28.8% of people were Christian, 25.6% Muslim, 14.9% Hindu, 4.1% Buddhist and 0.2% Jewish, with 2.2% following other religions, and 24.2% religiously unaffiliated. The unaffiliated are the third-largest group; many still pray or believe in something beyond. Muslims were the fastest-growing group in the decade before, and Buddhists the only major group to shrink. The old questions are still asked: who are we, how should we live, what happens when we die.",
+who:"Everyone.",how:"All of the above, and new forms still emerging.",shift:"Religion is not fading so much as changing shape.",drawn:"The ring is proportional to the 2020 shares: blue Christian, green Muslim, white unaffiliated, orange Hindu, yellow Buddhist, violet other religions, cyan Jewish."}
+];
+
+/* ---------- drawing ---------- */
+function bgR(a,b,c,d,o,dim){const y=fr(b+T*.006*(.4+d))*2-1;set(o,(a*2-1)*AX,y*AY,(.03+.4*pow(c,6))*(dim===undefined?1:dim)*(.7+.3*sin(T*(.5+d)+d*40)),c>.97?1:c>.94?11:0,.5+c*.8)}
+const R_SPINE=mk([[-0.478,-0.344],[-0.24,-0.302],[0.04,-0.344],[0.222,-0.414]]),R_LEG=mk([[0.222,-0.414],[-0.058,-0.204],[0.278,-0.134],[0.32,-0.246]]),R_ARM=mk([[-0.38,-0.316],[-0.24,-0.162],[-0.436,-0.134]]);
+const R_HAND=mk([[-.09,-.16],[-.11,0],[-.16,.06],[-.15,.09],[-.08,.03],[-.07,.17],[-.04,.18],[-.03,.05],[-.01,.2],[.02,.2],[.02,.05],[.05,.18],[.08,.17],[.06,.03],[.09,.12],[.12,.11],[.09,-.02],[.08,-.16]],true);
+const R_HORSE=mk([[-.5,-.32],[-.2,-.27],[.05,-.3],[.15,-.2],[.22,-.1],[.3,-.08],[.33,-.15],[.24,-.22],[.2,-.32],[.18,-.5],[.13,-.5],[.1,-.38],[-.35,-.42],[-.4,-.55],[-.45,-.55],[-.47,-.4],[-.55,-.35],[-.62,-.45]]);
+const R_FEATHER=mk([[0,0],[-.03,.08],[-.02,.2],[.02,.27],[.04,.18],[.03,.07],[0,0]]);
+const R_URN=mk([[-.16,-.62],[.16,-.62],[.05,-.55],[.05,-.4],[.22,-.32],[.26,-.18],[-.26,-.18],[-.22,-.32],[-.05,-.4],[-.05,-.55],[-.16,-.62]]);
+const R_CITY=[[35.2,31.8],[36.3,33.5],[36.2,36.2],[34.9,36.9],[27.3,37.9],[24.3,41],[22.9,40.6],[23.7,38],[22.9,37.9],[12.5,41.9],[29.9,31.2]].map(([lo,la])=>[(lo-24)/12*.95,-.58+(la-36)/6*.26]);
+const R_ROAD=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,4],[8,9],[0,10],[4,9]];
+const R_FISH=(()=>{const q=(t,s)=>{const x0=-.5,y0=0,cx_=0,cy_=.36*s,x2=.52,y2=-.17*s;return[(1-t)*(1-t)*x0+2*(1-t)*t*cx_+t*t*x2,(1-t)*(1-t)*y0+2*(1-t)*t*cy_+t*t*y2]};const P=[];for(let i=0;i<=40;i++)P.push(q(i/40,1));for(let i=40;i>=0;i--)P.push(q(i/40,-1));return mk(P)})();
+const R_TREE=(()=>{const segs=[],tips=[];let seed=3;const rn=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ (function br(x,y,ang,len,dep){const x2=x+cos(ang)*len,y2=y+sin(ang)*len;segs.push([x,y,x2,y2]);if(dep===0||len<.06){tips.push([x2,y2,ang]);return}const n=rn()<.3?3:2;for(let k=0;k<n;k++)br(x2,y2,ang+(k-(n-1)/2)*(.5+rn()*.35)+(rn()-.5)*.2,len*(.62+rn()*.25),dep-1)})(-.55,-.55,.9,.32,5);
+ return{segs,tips}})();
+const R_SEAT=(()=>{const L=[];for(let r=0;r<6;r++){const rad=.42+r*.14,n=12+r*5;for(let k=0;k<n;k++){const t=PI+.25+(k+.5)/n*(PI-.5);L.push([cos(t)*rad,.42+sin(t)*rad*.8,floor(H1(k,r)*7)])}}return L})();
+const R_REL=[[28.8,5],[25.6,9],[24.2,0],[14.9,11],[4.1,8],[2.2,10],[.2,2]];
+function odu(){const k=floor(T/4);return i=>H1(k,i)<.5?1:2}
+
+const SH={
+burial(f,a,b,c,d,o){
+ if(f<.14){const x=(a*2-1)*AX;return set(o,x,-.06-b*b*(AY),.05*(1-b)+.03*c,4,1)}
+ if(f<.2){const t=a*TAU;return set(o,-.1+cos(t)*.82+G(b,c)*.01,-.34+sin(t)*.25,.2,11,1)}
+ if(f<.24)return disc(o,-.576,-.302,.09,a,b,.45,0,1);
+ if(f<.42){const P=c<.45?R_SPINE:c<.8?R_LEG:R_ARM;return line(o,P,a,.42,0,.05,b,1)}
+ if(f<.56)return blob(o,-.13+sin(T*.2+d*9)*.01,-.3,.22,a,b,.16+.06*sin(T+d*20),7,1);
+ if(f<.6){const k=floor(a*18),t=PI*.15+k/17*PI*.9;return blob(o,-.576+cos(t)*.15,-.302+sin(t)*.14,.005,b,c,.75,8,.8)}
+ const x=(a*2-1)*AX,y=-.02+b*(AY+.02),tw=.7+.3*sin(T*(.4+d*2)+d*50);return set(o,x,y,(.04+.5*pow(c,5))*tw,c>.98?1:0,.5+c*.9)},
+caves(f,a,b,c,d,o){const fl=.82+.1*sin(T*7.3)+.08*sin(T*12.1+1);
+ if(f<.34){const x=(a*2-1)*AX,y=(b*2-1)*AY,n=.5+.25*sin(x*7+y*5)+.25*sin(x*19-y*13+2);return set(o,x,y,(.03+.05*n)*fl*(1-.4*abs(y)),4,1.1)}
+ if(f<.72){const k=floor(c*3),P=[[-.62,.22,-.25,.95],[.02,.36,.08,1.05],[.6,.15,.32,.9]][k],q=at(R_HAND,a),qx=q[0]+.03,qy=q[1],l=Math.hypot(qx,qy)||1,off=abs(G(b,d))*.045,ux=qx+qx/l*off,uy=qy+qy/l*off,cr=cos(P[2]),sr=sin(P[2]);
+  return set(o,P[0]+(ux*cr-uy*sr)*1.5*P[3],P[1]+(ux*sr+uy*cr)*1.5*P[3],(.42-off*5)*fl,7,1)}
+ if(f<.86)return line(o,R_HORSE,a,.38*fl,1,.025,b,1);
+ return blob(o,-1.05,-.85,.22,a,b,.12*fl,11,1.4)},
+gobekli(f,a,b,c,d,o){const cx0=0,cy0=-.22;
+ if(f<.6){const k=floor(a*10),t=k/10*TAU+.55,px=cx0+cos(t)*.92,py=cy0+sin(t)*.28,sc=.75-.25*sin(t),dep=.45-.25*sin(t);
+  if(d<.72)return set(o,px+(b-.5)*.07*sc,py+c*.32*sc,dep*(.8+.2*c),11,1);return set(o,px+(b-.5)*.2*sc,py+.32*sc+c*.07*sc,dep,1,1)}
+ if(f<.85){const side=a<.5?-1:1,px=side*.24,py=cy0-.02,h=.62;
+  if(d<.62)return set(o,px+(b-.5)*.1,py+c*h,.5,0,1);if(d<.82)return set(o,px+(b-.5)*.3,py+h+c*.1,.55,1,1);
+  const s=b;return set(o,px-side*.03+side*(.05-.05*s),py+h*.75-s*.35,.75,8,.9)}
+ if(f<.9){const t=a*TAU;return set(o,cx0+cos(t)*1.05,cy0+sin(t)*.36+(b-.5)*.02,.12,4,1)}
+ return bgR(a,b,c,d,o,.7)},
+ziggurat(f,a,b,c,d,o){const T3=[[-.82,-.58,.82,-.32],[-.56,-.32,.56,-.1],[-.32,-.1,.32,.08],[-.12,.08,.12,.2]];
+ if(f<.55){const k=c<.42?0:c<.72?1:c<.9?2:3,R=T3[k],y=R[1]+(R[3]-R[1])*b,brick=fr(y*38)<.18?.5:.26;return set(o,R[0]+(R[2]-R[0])*a,y,brick*(k===3?1.3:1),k===3?8:11,1)}
+ if(f<.7){if(c<.5)return set(o,(a-.5)*.09,-.58+b*.48,.6,0,.9);const side=c<.75?-1:1;return set(o,side*(.62-b*.57)+(a-.5)*.05,-.58+b*.26,.5,0,.9)}
+ if(f<.76){const t=a*TAU,r=sqrt(b)*.12,x=.68+cos(t)*r,y=.66+sin(t)*r;return(x-.73)**2+(y-.69)**2<.1*.1?set(o,x,y,0,8,1):set(o,x,y,.85,8,1)}
+ return bgR(a,b,c,d,o,.5)},
+maat(f,a,b,c,d,o){const tilt=.05*sin(T*.45),bx=.62,py=.38,L=[-bx*cos(tilt),py-bx*sin(tilt)],Rr=[bx*cos(tilt),py+bx*sin(tilt)];
+ if(f<.12)return seg(o,0,-.66,0,py,a,.45,1,(b-.5)*.03);
+ if(f<.16)return box(o,-.22,-.7,.22,-.64,a,b,.4,1);
+ if(f<.26)return seg(o,L[0],L[1],Rr[0],Rr[1],a,.55,1,0);
+ if(f<.42){const E=c<.5?L:Rr,s2=d<.5?-1:1;return seg(o,E[0],E[1],E[0]+s2*.16,E[1]-.38,a,.25,1)}
+ if(f<.56){const E=c<.5?L:Rr,t=PI+a*PI;return set(o,E[0]+cos(t)*.2,E[1]-.38+sin(t)*.07+(b-.5)*.01,.45,1,1)}
+ if(f<.64){const E=L,hx=E[0],hy=E[1]-.36,t=a*TAU,r=sqrt(b)*.07,x=cos(t)*r,y=sin(t)*r;return set(o,hx+x,hy+.03+y*(y<0?1.4:.9)-abs(x)*.6+.05,.55,7,1)}
+ if(f<.74){const E=Rr,q=at(R_FEATHER,a);return set(o,E[0]+q[0]*1.1+(b-.5)*.02,E[1]-.38+q[1]*1.1+.02,.7,0,.9)}
+ if(f<.78)return blob(o,0,py+.04,.02,a,b,.9,8,1);
+ return bgR(a,b,c,d,o,.6)},
+vedas(f,a,b,c,d,o){
+ if(f<.3){const x=-.42+a*.84,y=-.66+b*.3,brick=(fr(y*24)<.14||fr(x*7+(floor(y*24)%2)*.5)<.05)?.5:.2;return set(o,x,y,brick,4,1)}
+ if(f<.66){const s=fr(c+T*.35*(.6+d)),w=.16*(1-s)+.02,x=G(a,b)*w*.5+sin(T*3+d*20)*.04*s,y=-.36+s*.62;return set(o,x,y,(1-s)*.85,s<.25?8:s<.55?11:7,1.1)}
+ if(f<.72){const s=fr(d+T*.12),x=G(a,b)*.2*s+sin(T+d*9)*.1*s,y=-.2+s*.9;return set(o,x,y,.5*(1-s),8,.7)}
+ if(f<.9){const k=floor(c*4),r=.25+fr(T*.1+k/4)*.9,t=PI*.15+a*PI*.7;return set(o,cos(t)*r,-.3+sin(t)*r*.7,.18*(1-fr(T*.1+k/4)),1,1)}
+ return bgR(a,b,c,d,o,.5)},
+aten(f,a,b,c,d,o){const X=0,Y=.48,R=.2,n=15;
+ if(f<.24)return disc(o,X,Y,R,a,b,.6+.2*c,c<.5?8:1,1.1);
+ if(f<.28)return ring(o,X,Y,R+.04+.01*sin(T),a,b,.02,.3,11,1.2);
+ const k=floor(a*n),t=-PI*.12-(k+.5)/n*PI*.76,L=.95+.08*sin(k*1.7);
+ if(f<.7){const s=b;return set(o,X+cos(t)*(R+.03+s*L),Y+sin(t)*(R+.03+s*L),.22+.08*sin(T*2-s*8+k),1,.9)}
+ const ex=X+cos(t)*(R+.03+L),ey=Y+sin(t)*(R+.03+L);
+ if(f<.88){if(c<.55)return blob(o,ex,ey,.018,b,d,.8,8,1);const fi=floor(d*4),ft=t+(fi-1.5)*.32;return seg(o,ex,ey,ex+cos(ft)*.05,ey+sin(ft)*.05,b,.7,8)}
+ if(k%4===1){const ax=ex+cos(t)*.07,ay=ey+sin(t)*.07;if(c<.5)return ring(o,ax,ay+.03,.025,b,d,.005,.85,0,.8);return seg(o,ax,ay+.005,ax,ay-.08,b,.85,0)}
+ return bgR(a,b,c,d,o,.35)},
+zarathustra(f,a,b,c,d,o){
+ if(f<.2)return line(o,R_URN,a,.5,1,.012,b,1);
+ if(f<.3){const y=-.6+b*.42,w=y<-.55?.14:y<-.4?.05:.05+(y+.4)/.22*.18;return set(o,(a-.5)*2*w,y,.12,11,1)}
+ if(f<.6){const s=fr(c+T*.32*(.6+d)),w=.2*(1-s)+.02,x=G(a,b)*w*.45+sin(T*2.3+d*20)*.05*s,y=-.17+s*.75;return set(o,x,y,(1-s)*.9,s<.3?0:s<.6?8:11,1.1)}
+ if(f<.82){const t=PI*.5+(a-.5)*PI*.9,r=.3+b*1.3;return set(o,-abs(cos(t))*r*.9-.05,.1+sin(t)*r*.55,.1*(1-b)+.05*sin(T+d*9),1,1.2)}
+ const x=.1+a*AX,y=(b*2-1)*AY;return set(o,x,y,.06*(1-a)+.02,6,1.3)},
+torah(f,a,b,c,d,o){
+ if(f<.2){const side=c<.5?-1:1,x=side*.66;if(d<.7)return set(o,x+(a-.5)*.07,-.58+b*1.08,.5,11,1);const top=d<.85;return blob(o,x,top?.55:-.64,.03,a,b,.7,1,1)}
+ if(f<.3)return box(o,-.6,-.46,.6,.4,a,b,.06,11,1.1);
+ const col=floor(a*3),x0=-.52+col*.36,row=floor(b*16),y=.32-row*.048,s=c,w=floor(s*7),gap=fr(s*7)>.82||H1(w+row*7,col)>.92;
+ if(f<.96)return set(o,x0+s*.32,y,gap?0:.48,0,.75);
+ return blob(o,x0+.16,.36,.03,a,b,.3,1,1)},
+upanishads(f,a,b,c,d,o){const X=0,Y=-.12,RX=.72,RY=.52,p=fr(T/18);
+ if(f<.16){const t=PI+a*PI;return set(o,X+cos(t)*RX,Y+sin(t)*RY+(b-.5)*.015,.45,1,1)}
+ if(f<.22){const x=(a*2-1)*RX*.98;return set(o,x,Y+.012*sin(x*9+T*1.3),.35,2,1)}
+ if(f<.5){const t=PI+a*PI,r=sqrt(b)*.97;return set(o,X+cos(t)*RX*r,Y+sin(t)*RY*r*.98,.07,5,1.2)}
+ if(f<.74){const sx=(b-.5)*.09,sy=(c-.5)*.09;let x,y,br;if(p<.12){x=sx;y=.42-p/.12*.52+sy;br=.85}else{const q=min(1,(p-.12)/.6),sg=.02+q*.6;x=sx*(1-q)+G(c,d)*sg*.9;y=-.2+sy*(1-q)+G2(c,d)*sg*.55;const e=(x/RX)**2+((y-Y)/RY)**2;if(e>.9||y>Y-.01){const k=sqrt(.85/max(e,.85));x*=k;y=min(Y-.02,Y+(y-Y)*k)}br=.85-.55*q}
+  return set(o,x,y,br*(p>.92?(1-p)/.08:1),0,.9)}
+ return bgR(a,b,c,d,o,.5)},
+buddha(f,a,b,c,d,o){const X=0,Y=.12,R=.5,rot=-T*.08;
+ if(f<.22)return ring(o,X,Y,R,a,b,.035,.55,1,1);
+ if(f<.3)return ring(o,X,Y,R-.08,a,b,.01,.3,1,1);
+ if(f<.38)return disc(o,X,Y,.08,a,b,.65,8,1);
+ if(f<.62){const k=floor(a*8),t=rot+k/8*TAU,r=.1+b*(R-.18);return set(o,X+cos(t)*r+(c-.5)*.012,Y+sin(t)*r,.5,1,1)}
+ if(f<.68){const k=floor(a*8),t=rot+k/8*TAU;return blob(o,X+cos(t)*(R+.06),Y+sin(t)*(R+.06),.018,b,c,.7,1,1)}
+ if(f<.86){const k=floor(a*7),tilt=(k-3)*.32,s=b*TAU,hx=sin(s)*.06,hy=(1-cos(s))*.11,ct=cos(tilt),st=sin(tilt);return set(o,(k-3)*.045+hx*ct-hy*st,-.66+hx*st+hy*ct+.02,.4,3,1)}
+ return bgR(a,b,c,d,o,.5)},
+dao(f,a,b,c,d,o){const X=0,Y=.18,R=.46,rot=T*.12;
+ if(f<.62){const t=a*TAU,r=sqrt(b)*R,x=cos(t)*r,y=sin(t)*r,xr=x*cos(-rot)-y*sin(-rot),yr=x*sin(-rot)+y*cos(-rot);
+  let wht=xr>0;if((xr)**2+(yr-R/2)**2<R*R/4)wht=true;if(xr**2+(yr+R/2)**2<R*R/4)wht=false;if(xr**2+(yr-R/2)**2<R*R/64)wht=false;if(xr**2+(yr+R/2)**2<R*R/64)wht=true;
+  return set(o,X+x,Y+y,wht?.5:.04,wht?0:6,1)}
+ if(f<.7)return ring(o,X,Y,R,a,b,.01,.4,1,1);
+ if(f<.9){const k=floor(c*4),x=(a*2-1)*AX,y=-.48-k*.09+.025*sin(x*5+T*.8+k*1.3);return set(o,x,y,.2-.03*k,2,1)}
+ return bgR(a,b,c,d,o,.5)},
+jesus(f,a,b,c,d,o){
+ if(f<.3){const q=at(R_FISH,a);return set(o,q[0]*1.05,.32+q[1]*1.05+(b-.5)*.012,.6,0,1)}
+ if(f<.33)return blob(o,-.32,.36,.012,a,b,.7,1,1);
+ const ph=fr(T*.045)*1.3;
+ if(f<.62){const e=R_ROAD[floor(a*R_ROAD.length)],P1=R_CITY[e[0]],P2=R_CITY[e[1]],on=ph>max(e[0],e[1])/11;return seg(o,P1[0],P1[1],P2[0],P2[1],b,on?.22:.04,1)}
+ if(f<.8){const k=floor(a*11),P=R_CITY[k],on=ph>k/11;return blob(o,P[0],P[1],.014,b,c,on?.9:.1,k===0?8:0,1)}
+ return bgR(a,b,c,d,o,.5)},
+talmud(f,a,b,c,d,o){const row=floor(b*22),y=.62-row*.058;
+ if(f<.08)return box(o,-.58,-.72,.58,.72,a,b,.035,11,1.2);
+ if(f<.13)return box(o,-.12,.56,.12,.66,a,b,.55,8,1);
+ if(f<.45){if(y>.5||y<-.2)return set(o,(a-.5)*.3,.6,0,0,1);const s=a,gap=H1(floor(s*6)+row*6,1)>.85&&fr(s*6)>.8;return set(o,-.17+s*.34,y,gap?0:.55,0,.75)}
+ if(f<.7){const s=a,x=y>-.2&&y<.5?-.52+s*.3:-.52+s*1.04;return set(o,x,y-.012,.3,1,.6)}
+ if(f<.92){const s=a,x=y>-.2&&y<.5?.22+s*.3:-.52+s*1.04;if(y<=-.2)return set(o,x,y-.03,.22,11,.6);return set(o,x,y-.012,.3,11,.6)}
+ return bgR(a,b,c,d,o,.4)},
+islam(f,a,b,c,d,o){const h=.13;
+ if(f<.1)return box(o,-h,-h,h,h,a,b,.05,6,1.2);
+ if(f<.18){const s=a*4,k=floor(s),t=fr(s),P=[[-h,-h],[h,-h],[h,h],[-h,h],[-h,-h]];return set(o,P[k][0]+(P[k+1][0]-P[k][0])*t,P[k][1]+(P[k+1][1]-P[k][1])*t+(b-.5)*.01,.55,1,1)}
+ if(f<.8){const r=.26+pow(b,.8)*.78,w=.5/(r+.2),t=a*TAU+T*w*.35+G(c,d)*.02;return set(o,cos(t)*r,sin(t)*r*.92,.28+.12*c,c>.96?1:0,.8)}
+ if(f<.84)return ring(o,0,0,1.1,a,b,.02,.15,1,1);
+ return bgR(a,b,c,d,o,.4)},
+ise(f,a,b,c,d,o){
+ if(f<.26){const side=c<.5?-1:1,y=-.62+b*.94,w=.035+.01*(-y);return set(o,side*(.36+.02*(-y))+(a-.5)*2*w,y,.42,11,1)}
+ if(f<.42){const x=(a*2-1)*.66,y=.34+.1*pow(abs(x)/.66,3)+b*.06;return set(o,x,y,.55,1,1)}
+ if(f<.5)return set(o,(a*2-1)*.5,.15+b*.04,.45,11,1);
+ if(f<.53)return set(o,(a-.5)*.04,.19+b*.15,.4,11,1);
+ if(f<.62){const x=(a*2-1)*AX;return set(o,x,-.62-b*.04,.25,4,1)}
+ if(f<.88){const k=floor(a*14),tx=-1.35+k*.21+(H1(k,3)-.5)*.08,th=.55+.45*H1(k,4),s=b,y=-.62+s*th,w=(1-s)*.12;if(abs(tx)<.75&&y>-.6&&y<.45)return set(o,tx,y,0,9,1);return set(o,tx+(c-.5)*2*w,y,.1+.06*c,9,1.1)}
+ return blob(o,0,.72,.1,a,b,.25,8,1.2)},
+sutra(f,a,b,c,d,o){
+ if(f<.12)return box(o,-1.02,-.28,1.02,.28,a,b,.05,11,1.2);
+ if(f<.2){const side=c<.5?-1:1;return set(o,side*1.05+(a-.5)*.04,-.33+b*.66,.5,1,1)}
+ if(f<.26)return ring(o,-.68,.06,.13,a,b,.01,.55,8,1);
+ if(f<.32)return disc(o,-.68,.06,.05,a,b,.55,8,1);
+ if(f<.38){const t=a*TAU,r=sqrt(b);return set(o,-.68+cos(t)*r*.15,-.15+abs(sin(t))*r*.12,.4,1,1)}
+ if(f<.44){const k=floor(a*8),x=-.95+k*(k<4?.05:.05)+(k<4?0:.42);return blob(o,x,-.05+(H1(k,2)-.5)*.1,.02,b,c,.35,0,1)}
+ const col=floor(a*28),x=-.3+col*.045,row=floor(b*12),y=.21-row*.037,on=H1(col,row)>.12&&!(col===27&&row>6);
+ if(f<.98)return set(o,x+(c-.5)*.012,y,on?.5:0,0,.7);
+ return bgR(a,b,c,d,o,.4)},
+ifa(f,a,b,c,d,o){const R=.72,od=odu();
+ if(f<.3){const t=a*TAU,w=.09,r=R+(b-.5)*w,pat=.5+.5*sin(t*48)*sin((b-.5)*12);return set(o,cos(t)*r,sin(t)*r,.18+.25*pat,11,1)}
+ if(f<.36)return blob(o,0,R+.02,.04,a,b,.75,1,1);
+ if(f<.6){const t=a*TAU,r=sqrt(b)*(R-.06);return set(o,cos(t)*r,sin(t)*r,.08,8,1.1)}
+ if(f<.94){const k=floor(a*8),col=k>>2,row=k&3,n=od(k),x0=(col?.14:-.14),y0=.27-row*.18,st=floor(c*n),dx=n===2?(st?.03:-.03):0;return set(o,x0+dx+(d-.5)*.012,y0+(b-.5)*.11,.8,0,.8)}
+ return bgR(a,b,c,d,o,.4)},
+angkor(f,a,b,c,d,o){const W0=-.36;
+ if(f<.5){const k=floor(a*5),px=[-.68,-.34,0,.34,.68][k],h=[.42,.55,.78,.55,.42][k],w=[.1,.12,.15,.12,.1][k],base=-.12+(k===2?.06:0),t=b,hw=w*pow(1-t,.7)*(1+.14*sin(t*22)),x=px+(c-.5)*2*hw,y=base+t*h,refl=d<.3;
+  return set(o,x+(refl?.01*sin(T*1.5+y*30):0),refl?W0-(y-W0)*.9:y,refl?.12:.4+.15*sin(t*22),refl?2:1,1)}
+ if(f<.7){const tier=floor(a*3),y0=W0+tier*.09,w=.95-tier*.12,x=(b*2-1)*w,y=y0+c*.09,refl=d<.3;return set(o,x,refl?W0-(y-W0)*.9:y,refl?.08:.28,refl?2:11,1)}
+ if(f<.8){const x=(a*2-1)*AX;return set(o,x,W0-.02-b*.5,.06,5,1)}
+ if(f<.85)return blob(o,.9,.55,.06,a,b,.6,11,1.1);
+ return bgR(a,b,c,d,o,.5)},
+rose(f,a,b,c,d,o){const X=0,Y=.12,R=.62,GL=[5,7,5,1,5,3,5,10,7,5,8,5];
+ if(f<.12)return ring(o,X,Y,R,a,b,.025,.55,0,1);
+ if(f<.2){const k=floor(a*12),t=k/12*TAU+T*.01;return seg(o,X+cos(t)*.14,Y+sin(t)*.14,X+cos(t)*R,Y+sin(t)*R,b,.45,0)}
+ if(f<.3){const k=floor(a*12),t=(k+.5)/12*TAU+T*.01;return ring(o,X+cos(t)*.42,Y+sin(t)*.42,.12,b,c,.01,.45,0,.9)}
+ if(f<.34)return ring(o,X,Y,.14,a,b,.012,.5,0,1);
+ if(f<.78){const t=a*TAU,r=sqrt(b)*R,k=floor(fr((t-T*.01)/TAU)*12),ring2=r<.14?3:r<.3?1:0,col=r<.14?8:GL[(k+ring2*5)%12];return set(o,X+cos(t)*r,Y+sin(t)*r,.22+.1*sin(T*.7+k+r*9),col,1)}
+ if(f<.94){const s=fr(c+T*.05),x0=X+(a-.5)*R*1.5,y0=Y+(b-.5)*.3,col=GL[floor(a*12)];return set(o,x0-s*.6,y0-s*1.1,.12*(1-s),col,1.4)}
+ return bgR(a,b,c,d,o,.3)},
+sikh(f,a,b,c,d,o){const WL=-.22,refl=d<.32,rip=refl?.012*sin(T*1.4+b*40):0,M=(x,y,br,col,s)=>set(o,x+rip,refl?WL-(y-WL)*.95:y,refl?br*.35:br,col,s);
+ if(f<.3){const y=-.2+b*.32,x=(a-.5)*.5;return M(x,y,abs(x)<.05&&y<-.05?.12:.42,1,1)}
+ if(f<.42){const y=.12+b*.16;return M((a-.5)*.36,y,.5,8,1)}
+ if(f<.56){const t=b,y=.28+t*.22,w=.15*sin(PI*min(1,t*1.15))*(1-t*.2);return M((a-.5)*2*w,y,.6,8,1)}
+ if(f<.6)return M((a-.5)*.012,.5+b*.07,.7,8,1);
+ if(f<.68){const k=floor(a*4),px=[-.24,-.12,.12,.24][k];return M(px+(b-.5)*.05,.28+c*.06*sin(b*PI),.55,8,1)}
+ if(f<.78)return set(o,-1.3+a*1.06,WL+(b-.5)*.05,.3,0,1);
+ if(f<.92){const x=(a*2-1)*AX,y=WL-.02-b*(.7);return set(o,x,y,.05+.04*sin(x*12+T+y*30),5,1.1)}
+ return bgR(a,b,c,d,o,.5)},
+reformation(f,a,b,c,d,o){
+ if(f<.34){if(c<.3)return box(o,-.22,-.3,.22,.32,a,b,.12,0,1);const row=floor(b*14),y=.24-row*.038;return set(o,-.18+a*.36,y,H1(floor(a*5),row)>.15?.55:0,0,.75)}
+ if(f<.36)return blob(o,0,.29,.008,a,b,.9,1,1);
+ if(f<.92){const k=floor(a*48),th=H1(k,1)*TAU,s=fr(T*.05+H1(k,2)),r=.4+s*1.4,x=cos(th)*r*1.2,y=sin(th)*r*.8,rot=th+T*.3*(H1(k,3)-.5),lx=(b-.5)*.07,ly=(c-.5)*.09;return set(o,x+lx*cos(rot)-ly*sin(rot),y+lx*sin(rot)+ly*cos(rot),.4*(1-s*.6),H1(k,4)<.2?1:0,.75)}
+ return bgR(a,b,c,d,o,.4)},
+akbar(f,a,b,c,d,o){const L=k=>{const g=floor(k/5),t=(g+(k%5)/5*.6+.2)/8*TAU;return[cos(t)*.78,-.05+sin(t)*.42,[1,2,3,4,5,9,10,0][g]]};
+ if(f<.18)return seg(o,0,-.55,0,.25,a,.5,11,(b-.5)*.06);
+ if(f<.3){const t=PI*(.1+.8*a),r=b*.25;return set(o,cos(t)*r,.22+sin(t)*r*.5,.4,1,1)}
+ if(f<.5){const k=floor(a*40),P=L(k);return blob(o,P[0],P[1],.022,b,c,.85,P[2],1.1)}
+ if(f<.82){const pr=floor(T/2.5)*7,i=floor(a*6),k1=floor(H1(i,pr)*40),k2=floor(H1(i+9,pr)*40),P1=L(k1),P2=L(k2),s=b,mv=fr(s-T*.3);return seg(o,P1[0],P1[1],P2[0],P2[1],s,mv<.15?.5:.08,mv<.15?P1[2]:0)}
+ return bgR(a,b,c,d,o,.4)},
+doubt(f,a,b,c,d,o){const TR=R_TREE;
+ if(f<.6){const sg=TR.segs[floor(a*TR.segs.length)];return seg(o,sg[0],sg[1],sg[2],sg[3],b,.45,0,(c-.5)*.008)}
+ if(f<.75){const tp=TR.tips[floor(a*TR.tips.length)],t=tp[2]+PI/2;return seg(o,tp[0]-cos(t)*.025,tp[1]-sin(t)*.025,tp[0]+cos(t)*.025,tp[1]+sin(t)*.025,b,.8,1)}
+ if(f<.8)return blob(o,-.55,-.55,.015,a,b,.8,1,1);
+ return bgR(a,b,c,d,o,.45)},
+parliament(f,a,b,c,d,o){
+ if(f<.6){const S2=R_SEAT[floor(a*R_SEAT.length)],cols=[5,9,0,11,8,10,3];return blob(o,S2[0],S2[1],.008,b,c,.5+.25*sin(T*.8+a*90),cols[S2[2]],.9)}
+ if(f<.7)return blob(o,0,.44,.035,a,b,.95,8,1.1);
+ if(f<.78)return ring(o,0,.44,.08+.04*sin(T*1.2),a,b,.02,.25,1,1.2);
+ if(f<.84)return box(o,-.06,.3,.06,.4,a,b,.3,11,1);
+ return bgR(a,b,c,d,o,.4)},
+today(f,a,b,c,d,o){const rot=T*.03,X=0,Y=.05;
+ if(f<.7){let p=a*100,k=0;while(k<R_REL.length-1&&p>R_REL[k][0]){p-=R_REL[k][0];k++}let st=0;for(let j=0;j<k;j++)st+=R_REL[j][0];const pos=(st+min(p,R_REL[k][0]))/100,edge=min(pos*100-st,st+R_REL[k][0]-pos*100),t=PI/2-pos*TAU+rot,r=.42+b*.2;
+  return set(o,X+cos(t)*r,Y+sin(t)*r,edge<.25&&R_REL[k][0]>1?0:.45+.15*c,R_REL[k][1],1)}
+ if(f<.88){const t=a*TAU,r=sqrt(b)*.34;return set(o,X+cos(t+rot*2)*r,Y+sin(t+rot*2)*r,.1+.1*pow(c,8),0,.7)}
+ return bgR(a,b,c,d,o,.4)}
+};
+
+
+/* ---------- layout ---------- */
+const hud=document.querySelector(".hud");
+function layout(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
+ if(W>=1100&&H>=760){const x0=W*.5,avail=H-100-90;tu=Math.min((W-x0)*.42,avail*.5);tcx=x0+(W-x0)/2;tcy=100+avail/2}
+ else{const top=W<600?96:110,bottom=Math.max(120,hud.offsetHeight-60),avail=Math.max(200,H-top-bottom);tu=Math.min(W*.44,avail*.5);tcx=W/2;tcy=top+avail/2}
+ if(!u||u===1){u=tu;cx=tcx;cy=tcy}fitTicks()}
+function fitTicks(){let right=-1e9;document.querySelectorAll(".ticks i").forEach(t=>{t.classList.remove("hide");const l=t.offsetLeft,w=t.offsetWidth;if(l<right+10)t.classList.add("hide");else right=l+w})}
+
+/* ---------- frame ---------- */
+let cur=0,since=0,last=performance.now();const o={x:0,y:0,b:0,c:0,s:1};
+function frame(now){if(!W){requestAnimationFrame(frame);return}const dt=Math.min(.05,(now-last)/1000);last=now;T=FREEZE!==null?FREEZE:T+dt*(reduce?.3:1);since+=dt;
+ u+=(tu-u)*.06;cx+=(tcx-cx)*.06;cy+=(tcy-cy)*.06;AX=W/2/u+.05;AY=Math.max(cy,H-cy)/u+.05;
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;ctx.fillStyle=CFG.fade;ctx.fillRect(0,0,W,H);
+ ctx.globalCompositeOperation="lighter";const fn=SH[S[cur].id],boost=Math.min(.3,since*.08),base=Math.max(2.2,Math.min(4.2,u/80));
+ for(let i=0;i<N;i++){fn((i+.5)/N,A[i],B[i],C[i],D[i],o);const k=K[i]+boost;PX[i]+=(o.x-PX[i])*k;PY[i]+=(o.y-PY[i])*k;PB[i]+=(o.b-PB[i])*.07;PS[i]+=(o.s-PS[i])*.07;
+  if(abs(o.x-PX[i])+abs(o.y-PY[i])<.2)PC[i]=o.c;if(PB[i]<.012)continue;
+  const sz=base*PS[i]*(1+PB[i]*.6);ctx.globalAlpha=Math.min(1,PB[i]);ctx.drawImage(SPR[PC[i]],cx+PX[i]*u-sz,cy-PY[i]*u-sz,sz*2,sz*2)}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+/* ---------- text, controls ---------- */
+const $=id=>document.getElementById(id),read=$("read"),rng=$("t"),LAST=S.length-1;
+rng.max=LAST;rng.setAttribute("aria-label",CFG.range);
+$("h_who").textContent=CFG.heads[0];$("h_how").textContent=CFG.heads[1];$("h_shift").textContent=CFG.heads[2];
+{const st=document.createElement("style");st.textContent=Object.keys(CFG.chips).map(k=>`.chip.${k}{color:${CFG.chips[k][1]}}`).join("");document.head.appendChild(st)}
+function esc(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+$("ticks").innerHTML=ERAS.map((e,j)=>`<i data-i="${e[0]}" style="left:calc(${e[0]/LAST*100}% + ${9-e[0]/LAST*18}px)">${esc(TICK[j])}</i>`).join("");
+const hudObs=new ResizeObserver(layout);hudObs.observe(hud);addEventListener("resize",layout);layout();if(document.fonts)document.fonts.ready.then(fitTicks);
+$("castList").innerHTML=ERAS.map((e,j)=>{const end=j+1<ERAS.length?ERAS[j+1][0]:S.length;let h=`<h3>${esc(e[1])}</h3>`;for(let i=e[0];i<end;i++){const s=S[i];h+=`<a href="#${s.id}" data-i="${i}"><span class="y">${esc(s.y)}</span><span class="t">${esc(s.t)}</span><span class="w">${esc(s.who.split(/[;.]/)[0])}</span></a>`}return h}).join("");
+let swapT=0;
+function show(i){const s=S[i];
+ $("title").textContent=s.t;const ch=$("chip");ch.textContent=CFG.chips[s.chip][0];ch.className="chip "+s.chip;
+ $("meta").innerHTML=`<span>${esc(s.y)}</span><span>${esc(s.meta)}</span>`;
+ $("note").textContent=s.note;$("who").textContent=s.who;$("inst").textContent=s.how;$("shift").textContent=s.shift;$("drawn").textContent=s.drawn;
+ $("yr").textContent=s.y;$("ctr").innerHTML=`<span class="k">${esc(CFG.clock[0])}: </span>${esc(s.c1)}`;$("sz").innerHTML=`<span class="k">${esc(CFG.clock[1])}: </span>${esc(s.c2)}`;
+ $("count").textContent=(i+1)+" / "+S.length;
+ const era=ERAS.filter(e=>e[0]<=i).pop()[0];document.querySelectorAll(".ticks i").forEach(t=>t.classList.toggle("on",+t.dataset.i===era));
+ document.querySelectorAll("#cast a").forEach(a=>a.classList.toggle("on",+a.dataset.i===i));
+ document.title=CFG.title+" — "+s.t}
+function go(i,fromHash){i=Math.max(0,Math.min(LAST,i));if(i===cur&&swapT)return;const first=!swapT;cur=i;since=0;rng.value=i;
+ if(!fromHash&&location.hash.slice(1)!==S[i].id)try{history.replaceState(null,"","#"+S[i].id)}catch(e){location.hash=S[i].id}
+ chime();clearTimeout(swapT);if(first){show(i);swapT=1;return}read.classList.add("out");swapT=setTimeout(()=>{show(cur);read.classList.remove("out")},480);playClock=0}
+rng.addEventListener("input",()=>go(+rng.value));
+$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
+$("ticks").addEventListener("click",e=>{const t=e.target.closest("i");if(t)go(+t.dataset.i)});
+let playing=false,playClock=0;const PLAY=reduce?30:19;
+function setPlay(p){playing=p;$("play").textContent=p?"Pause":"Play";$("play").setAttribute("aria-pressed",p)}
+$("play").onclick=()=>{setPlay(!playing);if(playing&&cur===LAST)go(0)};
+setInterval(()=>{if(!playing)return;playClock+=.25;if(playClock>=PLAY){playClock=0;if(cur<LAST)go(cur+1);else setPlay(false)}},250);
+$("info").onclick=()=>{const on=read.classList.toggle("open");$("info").setAttribute("aria-pressed",on)};
+const cast=$("cast");function setCast(on){cast.classList.toggle("open",on);$("castBtn").setAttribute("aria-expanded",on)}
+$("castBtn").onclick=()=>setCast(!cast.classList.contains("open"));$("castX").onclick=()=>setCast(false);
+cast.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();go(+a.dataset.i);if(innerWidth<700)setCast(false)});
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"&&e.key.startsWith("Arrow"))return;
+ if(e.key==="ArrowRight"){go(cur+1);e.preventDefault()}else if(e.key==="ArrowLeft"){go(cur-1);e.preventDefault()}
+ else if(e.key===" "&&e.target.tagName!=="BUTTON"){$("play").click();e.preventDefault()}else if(e.key==="m"||e.key==="M")$("snd").click();else if(e.key==="Escape")setCast(false)});
+function fromHash(){const id=location.hash.slice(1),i=S.findIndex(s=>s.id===id);if(i>=0)go(i,true)}
+addEventListener("hashchange",fromHash);
+
+/* ---------- sound: a slow drone that shifts with each age ---------- */
+let ac=null,master=null,oscs=[],sndOn=false;const ROOT=CFG.root;
+function rootOf(i){return ROOT[i%ROOT.length]*(i>=S.length*.66?1.5:i>=S.length*.33?1.25:1)}
+function tune(){if(!ac)return;const r=rootOf(cur);oscs.forEach(([o,m])=>o.frequency.setTargetAtTime(r*m,ac.currentTime,1.2))}
+function chime(){tune();if(!ac||!sndOn)return;try{const t0=ac.currentTime+.05,o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=rootOf(cur)*CFG.bell;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.05,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+3.5);g.gain.linearRampToValueAtTime(0,t0+3.55);o.connect(g);g.connect(master);o.start(t0);o.stop(t0+3.6)}catch(e){}}
+$("snd").onclick=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;const fl=ac.createBiquadFilter();fl.type="lowpass";fl.frequency.value=CFG.cut;fl.Q.value=.6;fl.connect(master);master.connect(ac.destination);
+  CFG.voice.forEach(([m,v,ty])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;g.gain.value=v;o.connect(g);g.connect(fl);o.start();oscs.push([o,m])});
+  const l=ac.createOscillator(),lg=ac.createGain(),bg=ac.createGain();l.frequency.value=.06;lg.gain.value=.25;bg.gain.value=.75;l.connect(lg);lg.connect(bg.gain);fl.disconnect();fl.connect(bg);bg.connect(master);l.start();tune()}
+ sndOn=!sndOn;if(sndOn)ac.resume();master.gain.setTargetAtTime(sndOn?.16:0,ac.currentTime,sndOn?1.2:.3);$("snd").setAttribute("aria-pressed",sndOn)}catch(e){$("snd").textContent="No sound"}};
+
+const start=S.findIndex(s=>s.id===location.hash.slice(1));
+go(start>=0?start:0,true);
+if(!reduce&&FREEZE===null&&start<0)setTimeout(()=>{if(cur===0&&!playing)setPlay(true)},2500);
+
+}
+</script>
+</body>
+</html>
