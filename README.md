@@ -18,3 +18,7 @@ A single static page with no build step: open `index.html` in a browser, or serv
 - Each stage has its own link, e.g. `#buddha`, `#islam`, `#today`
 
 A companion to Astronomy, Philosophy and The Unfolding. Made with AI (Claude), under human direction. 2020 shares are from the Pew Research Center, *How the Global Religious Landscape Changed From 2010 to 2020* (2025).
+
+## Licence
+
+Code: PolyForm Noncommercial 1.0.0 ([LICENSE](LICENSE)). Text and content: all rights reserved ([LICENSE-CONTENT.md](LICENSE-CONTENT.md)).
